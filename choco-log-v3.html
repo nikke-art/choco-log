@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>choco log</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:    #F7F2EA;
+  --paper2:   #EFE8DA;
+  --paper3:   #E5DDD0;
+  --ink:      #2C2416;
+  --ink2:     #6B5C47;
+  --ink3:     #A0907C;
+  --green:    #6B8F7A;
+  --green2:   #8AAF9A;
+  --green3:   #DDE9E3;
+  --sage:     #9DBFAD;
+  --rust:     #6B3F22;
+  --rust2:    #D4B89A;
+  --ochre:    #7A4F2A;
+  --ochre2:   #DECCB8;
+  --border:   #C8B89A;
+  --shadow:   rgba(44,36,22,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  /* subtle paper texture via gradient */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(180,160,130,0.08) 27px,
+      rgba(180,160,130,0.08) 28px
+    );
+}
+
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── HEADER ── */
+.header {
+  background: var(--green);
+  padding: 14px 20px 12px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 10px var(--shadow);
+}
+.header-row { display: flex; align-items: baseline; gap: 10px; }
+.logo {
+  font-family: 'Kaisei Opti', serif;
+  font-size: 22px; color: #F7F2EA; letter-spacing: 2px;
+}
+.logo-dot { color: var(--rust2); }
+.tagline { color: rgba(247,242,234,0.55); font-size: 10px; margin-left: auto; letter-spacing: 1px; }
+
+/* ── TAB BAR ── */
+.tabs {
+  display: flex;
+  background: var(--paper2);
+  border-bottom: 2px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1; min-width: 58px;
+  padding: 9px 4px 7px;
+  border: none; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border-bottom: 3px solid transparent;
+  transition: all 0.18s;
+  font-family: inherit;
+  opacity: 0.5;
+}
+.tab-btn.active { opacity: 1; }
+.tab-btn .t-icon { font-size: 18px; }
+.tab-btn .t-label { font-size: 9px; font-weight: 700; color: var(--ink); letter-spacing: 0.5px; }
+
+/* ── CONTENT ── */
+.content { flex: 1; padding: 16px; }
+.section { display: none; }
+.section.active { display: block; animation: slideIn 0.18s ease; }
+@keyframes slideIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── SECTION HEADER ── */
+.sec-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.sec-hd-count {
+  font-size: 12px; color: var(--ink3);
+  background: var(--paper3); padding: 3px 10px; border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+/* ── CARD ── */
+.card {
+  background: #FFFDF8;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 2px 3px 10px var(--shadow);
+  position: relative;
+}
+.card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px; border-radius: 12px 0 0 12px;
+  background: var(--green);
+}
+.card.rust::before  { background: var(--rust); }
+.card.ochre::before { background: var(--ochre); }
+.card.sage::before  { background: var(--sage); }
+.card.visited-card  { opacity: 0.65; }
+
+/* ── ADD FORM ── */
+.add-form {
+  background: var(--paper2);
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  animation: slideIn 0.18s ease;
+}
+.form-title {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--green); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── INPUTS ── */
+input, textarea, select {
+  width: 100%; padding: 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: #FFFDF8;
+  color: var(--ink); font-size: 13px;
+  font-family: inherit;
+  margin-bottom: 8px; outline: none;
+  transition: border-color 0.15s;
+}
+input:focus, textarea:focus { border-color: var(--green); }
+textarea { resize: none; height: 64px; }
+input[type="date"] { color: var(--ink2); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 18px; border-radius: 8px;
+  border: none; cursor: pointer;
+  font-size: 12px; font-weight: 700;
+  font-family: inherit;
+  transition: all 0.15s; white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--green); color: #F7F2EA; }
+.btn-primary:hover { background: var(--green2); }
+.btn-ghost { background: var(--paper3); color: var(--ink2); border: 1.5px solid var(--border); }
+.btn-sm { padding: 5px 12px; font-size: 11px; border-radius: 6px; }
+.btn-full { width: 100%; }
+.btn-rust { background: var(--rust); color: #F7F2EA; }
+.btn-ochre { background: var(--ochre); color: #F7F2EA; }
+
+/* ── STATUS PILLS ── */
+.pill-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pill {
+  padding: 5px 13px; border-radius: 6px;
+  border: 1.5px solid var(--border);
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  background: var(--paper3); color: var(--ink2);
+  transition: all 0.15s;
+}
+.pill.on { color: #FFFDF8; border-color: transparent; }
+.pill-g.on  { background: var(--green); }
+.pill-r.on  { background: var(--rust); }
+.pill-o.on  { background: var(--ochre); }
+.pill-s.on  { background: var(--sage); }
+
+/* ── FILTER BAR ── */
+.filter-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+.ftag {
+  padding: 4px 11px; border-radius: 6px;
+  border: 1.5px solid var(--border);
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  background: var(--paper3); color: var(--ink2);
+  transition: all 0.15s;
+}
+.ftag.on { background: var(--green); color: #F7F2EA; border-color: var(--green); }
+
+/* ── ITEM LAYOUT ── */
+.item-row { display: flex; gap: 10px; align-items: flex-start; }
+.item-body { flex: 1; min-width: 0; }
+.item-title { font-weight: 700; font-size: 14px; line-height: 1.4; word-break: break-all; }
+.item-sub { font-size: 11px; color: var(--ink3); margin-top: 3px; line-height: 1.5; }
+.del-btn { background: none; border: none; cursor: pointer; font-size: 15px; opacity: 0.3; padding: 2px 4px; flex-shrink: 0; }
+.del-btn:hover { opacity: 0.7; }
+
+/* ── STATUS TAG ── */
+.stag {
+  display: inline-block; padding: 2px 9px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  color: #FFFDF8; margin-top: 5px;
+}
+.stag-g { background: var(--green); }
+.stag-r { background: var(--rust); }
+.stag-o { background: var(--ochre); }
+.stag-s { background: var(--sage); }
+
+/* ── STARS ── */
+.stars-row { display: flex; align-items: center; gap: 3px; margin-top: 8px; }
+.star { font-size: 20px; cursor: pointer; line-height:1; transition: transform 0.1s; }
+.star:hover { transform: scale(1.15); }
+.star.off { opacity: 0.2; }
+
+/* ── QUOTE ── */
+.quote {
+  background: var(--green3); border-left: 3px solid var(--green);
+  border-radius: 0 8px 8px 0; padding: 7px 11px;
+  font-size: 12px; color: var(--ink); margin-bottom: 5px; line-height: 1.6;
+}
+.quote-page { font-size: 10px; color: var(--ink3); margin-left: 6px; }
+
+/* ── CHECK ── */
+.check {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 2px solid var(--border); background: none;
+  cursor: pointer; flex-shrink: 0; display: flex;
+  align-items: center; justify-content: center;
+  transition: all 0.15s; margin-top: 1px;
+}
+.check.on { background: var(--green); border-color: var(--green); }
+
+/* ── STATS ── */
+.stats-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.stat {
+  flex: 1; border-radius: 10px; padding: 11px 10px; text-align: center;
+  border: 1.5px solid var(--border); background: #FFFDF8;
+}
+.stat-n { font-size: 22px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; }
+.stat-l { font-size: 10px; color: var(--ink3); margin-top: 2px; }
+
+/* ── HERO BAND ── */
+.hero-band {
+  background: var(--green); color: #F7F2EA;
+  border-radius: 12px; padding: 16px 20px;
+  margin-bottom: 14px; text-align: center;
+}
+.hero-num { font-family: 'Noto Sans JP', sans-serif; font-size: 36px; font-weight: 700; }
+.hero-label { font-size: 11px; opacity: 0.75; margin-top: 2px; letter-spacing: 1px; }
+
+/* ── SUB TABS ── */
+.sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.stab {
+  flex: 1; padding: 9px 6px; border-radius: 8px;
+  border: 1.5px solid var(--border); cursor: pointer;
+  font-size: 11px; font-weight: 700; font-family: inherit;
+  background: var(--paper3); color: var(--ink2);
+  text-align: center; transition: all 0.15s;
+}
+.stab.on { background: var(--green); color: #F7F2EA; border-color: var(--green); }
+.stab.on-r { background: var(--rust); color: #F7F2EA; border-color: var(--rust); }
+.stab.on-o { background: var(--ochre); color: #F7F2EA; border-color: var(--ochre); }
+
+/* ── TODO ITEM ── */
+.todo-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 13px; background: #FFFDF8;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  margin-bottom: 7px; transition: all 0.18s;
+}
+.todo-item.done { background: var(--paper3); opacity: 0.6; }
+.todo-text { font-size: 13px; flex: 1; line-height: 1.5; }
+.todo-text.done { text-decoration: line-through; }
+.trigger-label { font-size: 10px; font-weight: 700; color: var(--green); margin-bottom: 2px; }
+
+/* ── MAP VIEW ── */
+.map-sec { margin-bottom: 18px; }
+.map-sec-title {
+  font-size: 12px; font-weight: 700; color: var(--green);
+  border-left: 3px solid var(--green); padding-left: 8px;
+  margin-bottom: 8px;
+}
+.map-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-chip {
+  padding: 6px 14px; border-radius: 8px;
+  border: 1.5px solid var(--green); color: var(--green);
+  background: #FFFDF8; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.map-chip.visited { background: var(--green); color: #F7F2EA; }
+
+/* ── VIEW TOGGLE ── */
+.view-toggle { display: flex; gap: 6px; margin-bottom: 12px; }
+.vtog {
+  padding: 6px 14px; border-radius: 8px; font-size: 11px;
+  font-weight: 700; font-family: inherit; cursor: pointer;
+  border: 1.5px solid var(--border); transition: all 0.15s;
+}
+.vtog.on { background: var(--green); color: #F7F2EA; border-color: var(--green); }
+.vtog.off { background: var(--paper3); color: var(--ink2); }
+
+/* ── INLINE ADD ── */
+.inline-add {
+  background: var(--paper2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 12px; margin-bottom: 12px;
+}
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { margin-bottom: 0; }
+
+/* ── FORM ROW ── */
+.form-btns { display: flex; gap: 8px; margin-top: 4px; }
+
+/* ── LABEL ── */
+.field-label { font-size: 11px; font-weight: 700; color: var(--ink2); margin-bottom: 5px; }
+
+/* ── DIVIDER ── */
+.div { height: 1px; background: var(--border); margin: 10px 0; }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 40px 20px; color: var(--ink3); }
+.empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.5; }
+.empty-text { font-size: 13px; }
+
+/* ── CLEAR BTN ── */
+.clear-row { margin-bottom: 8px; }
+
+/* ── DONE BADGE ── */
+.done-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 4px;
+  font-size: 11px; font-weight: 700;
+  background: var(--paper3); color: var(--ink3);
+  margin-top: 5px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- PULL TO REFRESH INDICATOR -->
+  <div id="ptr-indicator" style="
+    display:none; position:fixed; top:0; left:0; right:0; z-index:200;
+    text-align:center; padding:10px;
+    background:var(--green); color:#F7F2EA;
+    font-size:12px; font-weight:700;
+    transition: all 0.2s;
+  ">🔄 離して更新</div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-row">
+      <span style="font-size:20px">🍫</span>
+      <div class="logo">choco<span class="logo-dot"> log</span></div>
+      <div class="tagline">my little notebook</div>
+      <div style="margin-left:8px; color:rgba(247,242,234,0.45); font-size:9px; letter-spacing:0.5px; align-self:center">v1.0</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="mainTabs">
+    <button class="tab-btn active" onclick="switchTab('book')" id="tab-book" style="border-bottom-color:var(--green)">
+      <span class="t-icon">📖</span><span class="t-label">読書</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('karaoke')" id="tab-karaoke">
+      <span class="t-icon">🎤</span><span class="t-label">カラオケ</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('place')" id="tab-place">
+      <span class="t-icon">📍</span><span class="t-label">場所</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('first')" id="tab-first">
+      <span class="t-icon">🏅</span><span class="t-label">初体験</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('todo')" id="tab-todo">
+      <span class="t-icon">✅</span><span class="t-label">ついで</span>
+    </button>
+  </div>
+
+  <div class="content">
+
+    <!-- ══════════════════ BOOK ══════════════════ -->
+    <div class="section active" id="section-book">
+      <div class="sec-hd">
+        <span class="sec-hd-count" id="book-count">0 冊</span>
+        <button class="btn btn-rust" onclick="toggleForm('book-form')">＋ 本を追加</button>
+      </div>
+
+      <div class="add-form" id="book-form" style="display:none">
+        <div class="form-title" style="color:var(--rust)">📖 本を追加</div>
+        <input id="b-url" placeholder="Amazon / Google Books のURL（任意）" type="url">
+        <button class="btn btn-sm btn-ghost" style="margin-bottom:10px" onclick="fetchBook()">🔍 URLから自動入力</button>
+        <input id="b-title" placeholder="タイトル ＊">
+        <input id="b-author" placeholder="著者">
+        <div class="field-label">ステータス</div>
+        <div class="pill-group" id="b-status-grp">
+          <button class="pill pill-g on" onclick="pickStatus('b','積読',this)">📚 積読</button>
+          <button class="pill pill-o"    onclick="pickStatus('b','読中',this)">📖 読中</button>
+          <button class="pill pill-s"    onclick="pickStatus('b','読了',this)">✅ 読了</button>
+        </div>
+        <div class="form-btns">
+          <button class="btn btn-rust btn-full" onclick="addBook()">追加する</button>
+          <button class="btn btn-ghost" onclick="toggleForm('book-form')">キャンセル</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="b-filters">
+        <button class="ftag on" onclick="filterB('all',this)">すべて</button>
+        <button class="ftag" onclick="filterB('積読',this)">📚 積読</button>
+        <button class="ftag" onclick="filterB('読中',this)">📖 読中</button>
+        <button class="ftag" onclick="filterB('読了',this)">✅ 読了</button>
+      </div>
+      <div id="book-list"></div>
+    </div>
+
+    <!-- ══════════════════ KARAOKE ══════════════════ -->
+    <div class="section" id="section-karaoke">
+      <div class="sec-hd">
+        <span class="sec-hd-count" id="k-count">0 曲</span>
+        <button class="btn btn-rust" onclick="toggleForm('k-form')">＋ 曲を追加</button>
+      </div>
+
+      <div class="add-form" id="k-form" style="display:none">
+        <div class="form-title" style="color:var(--rust)">🎤 曲を追加</div>
+        <input id="k-title" placeholder="曲名 ＊">
+        <input id="k-artist" placeholder="アーティスト">
+        <div class="field-label">ステータス</div>
+        <div class="pill-group" id="k-status-grp">
+          <button class="pill pill-g on" onclick="pickStatus('k','歌いたい',this)">💭 歌いたい</button>
+          <button class="pill pill-o"    onclick="pickStatus('k','練習中',this)">🎵 練習中</button>
+          <button class="pill pill-s"    onclick="pickStatus('k','得意',this)">⭐ 得意</button>
+        </div>
+        <div class="form-btns">
+          <button class="btn btn-rust btn-full" onclick="addSong()">追加する</button>
+          <button class="btn btn-ghost" onclick="toggleForm('k-form')">キャンセル</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="k-filters">
+        <button class="ftag on" onclick="filterK('all',this)">すべて</button>
+        <button class="ftag" onclick="filterK('歌いたい',this)">💭 歌いたい</button>
+        <button class="ftag" onclick="filterK('練習中',this)">🎵 練習中</button>
+        <button class="ftag" onclick="filterK('得意',this)">⭐ 得意</button>
+      </div>
+      <div id="k-list"></div>
+    </div>
+
+    <!-- ══════════════════ PLACE ══════════════════ -->
+    <div class="section" id="section-place">
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-n" style="color:var(--green)" id="p-want-n">0</div>
+          <div class="stat-l">📍 行きたい</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n" style="color:var(--ochre)" id="p-done-n">0</div>
+          <div class="stat-l">🎉 行った！</div>
+        </div>
+        <button class="btn btn-rust" style="align-self:center" onclick="toggleForm('p-form')">＋ 追加</button>
+      </div>
+
+      <div class="add-form" id="p-form" style="display:none">
+        <div class="form-title" style="color:var(--rust)">📍 場所を追加</div>
+        <input id="p-name" placeholder="場所の名前 ＊">
+        <div class="field-label">カテゴリ</div>
+        <div class="pill-group" id="p-cat-grp">
+          <button class="pill pill-o on" onclick="pickCat('カフェ',this)">☕ カフェ</button>
+          <button class="pill pill-r"    onclick="pickCat('グルメ',this)">🍜 グルメ</button>
+          <button class="pill pill-g"    onclick="pickCat('旅行',this)">✈️ 旅行</button>
+          <button class="pill pill-s"    onclick="pickCat('ショップ',this)">🛍 ショップ</button>
+          <button class="pill pill-g"    onclick="pickCat('自然',this)">🌿 自然</button>
+          <button class="pill pill-g"    onclick="pickCat('その他',this)">📌 その他</button>
+        </div>
+        <div class="field-label">状態</div>
+        <div class="pill-group" id="p-vis-grp">
+          <button class="pill pill-g on" onclick="pickVis(false,this)">📍 行きたい</button>
+          <button class="pill pill-o"    onclick="pickVis(true,this)">🎉 行った！</button>
+        </div>
+        <input id="p-memo" placeholder="メモ（任意）">
+        <div class="form-btns">
+          <button class="btn btn-rust btn-full" onclick="addPlace()">追加する</button>
+          <button class="btn btn-ghost" onclick="toggleForm('p-form')">キャンセル</button>
+        </div>
+      </div>
+
+      <div class="view-toggle">
+        <button class="vtog on" id="vtog-list" onclick="switchPView('list')">📋 リスト</button>
+        <button class="vtog off" id="vtog-map"  onclick="switchPView('map')">🗺 エリア別</button>
+      </div>
+
+      <div class="filter-bar" id="p-filter-bar">
+        <button class="ftag on" onclick="filterP('all',this)">すべて</button>
+        <button class="ftag" onclick="filterP('want',this)">📍 行きたい</button>
+        <button class="ftag" onclick="filterP('visited',this)">🎉 行った！</button>
+        <button class="ftag" onclick="filterP('カフェ',this)">☕</button>
+        <button class="ftag" onclick="filterP('グルメ',this)">🍜</button>
+        <button class="ftag" onclick="filterP('旅行',this)">✈️</button>
+        <button class="ftag" onclick="filterP('ショップ',this)">🛍</button>
+        <button class="ftag" onclick="filterP('自然',this)">🌿</button>
+      </div>
+      <div id="p-list"></div>
+      <div id="p-map" style="display:none"></div>
+    </div>
+
+    <!-- ══════════════════ FIRST ══════════════════ -->
+    <div class="section" id="section-first">
+      <div class="hero-band">
+        <div class="hero-num" id="f-count-n">🏅 0</div>
+        <div class="hero-label">人生で初めて体験したこと</div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="stab on" id="ft-done" onclick="switchFTab('done')">🏅 達成済み</button>
+        <button class="stab" id="ft-want" onclick="switchFTab('want')">💭 やりたい</button>
+      </div>
+
+      <div id="f-done-sec">
+        <div class="sec-hd" style="margin-bottom:12px">
+          <span></span>
+          <button class="btn btn-ochre" onclick="toggleForm('f-form')">＋ 追加</button>
+        </div>
+        <div class="add-form" id="f-form" style="display:none">
+          <div class="form-title" style="color:var(--ochre)">🏅 初体験を追加</div>
+          <input id="f-text" placeholder="初めてやったこと ＊">
+          <input id="f-date" type="date">
+          <input id="f-memo" placeholder="一言メモ（任意）">
+          <div class="form-btns">
+            <button class="btn btn-ochre btn-full" onclick="addFirst()">追加する</button>
+            <button class="btn btn-ghost" onclick="toggleForm('f-form')">キャンセル</button>
+          </div>
+        </div>
+        <div id="f-done-list"></div>
+      </div>
+
+      <div id="f-want-sec" style="display:none">
+        <div class="sec-hd" style="margin-bottom:12px">
+          <span></span>
+          <button class="btn btn-rust" onclick="toggleForm('f-want-form')">＋ 追加</button>
+        </div>
+        <div class="add-form" id="f-want-form" style="display:none">
+          <div class="form-title" style="color:var(--rust)">💭 やりたいことを追加</div>
+          <input id="f-want-text" placeholder="やってみたいこと ＊">
+          <div class="form-btns">
+            <button class="btn btn-rust btn-full" onclick="addFirstWant()">追加する</button>
+            <button class="btn btn-ghost" onclick="toggleForm('f-want-form')">キャンセル</button>
+          </div>
+        </div>
+        <div id="f-want-list"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ TODO ══════════════════ -->
+    <div class="section" id="section-todo">
+      <div class="sub-tabs">
+        <button class="stab on" id="tt-shop"     onclick="switchTTab('shop')">🛒 買い物</button>
+        <button class="stab" id="tt-task"         onclick="switchTTab('task')">📋 やること</button>
+        <button class="stab" id="tt-location"     onclick="switchTTab('location')">📌 場所トリガー</button>
+      </div>
+
+      <!-- SHOP -->
+      <div id="ts-shop">
+        <div class="inline-add">
+          <div class="inline-row">
+            <input id="t-shop-in" placeholder="例：シャンプー、牛乳…" onkeydown="if(event.key==='Enter')addTodo('shop')">
+            <button class="btn btn-rust btn-sm" onclick="addTodo('shop')">追加</button>
+          </div>
+        </div>
+        <div class="clear-row" id="tc-shop" style="display:none">
+          <button class="btn btn-ghost btn-sm" onclick="clearDone('shop')">完了済みを削除</button>
+        </div>
+        <div id="tl-shop"></div>
+      </div>
+
+      <!-- TASK -->
+      <div id="ts-task" style="display:none">
+        <div class="inline-add">
+          <div class="inline-row">
+            <input id="t-task-in" placeholder="例：ATMで入金、郵便局…" onkeydown="if(event.key==='Enter')addTodo('task')">
+            <button class="btn btn-rust btn-sm" onclick="addTodo('task')">追加</button>
+          </div>
+        </div>
+        <div class="clear-row" id="tc-task" style="display:none">
+          <button class="btn btn-ghost btn-sm" onclick="clearDone('task')">完了済みを削除</button>
+        </div>
+        <div id="tl-task"></div>
+      </div>
+
+      <!-- LOCATION -->
+      <div id="ts-location" style="display:none">
+        <div class="inline-add">
+          <input id="t-loc-trig" placeholder="どこに行ったとき？（例：ドラッグストア）">
+          <div class="inline-row">
+            <input id="t-location-in" placeholder="やること" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addTodo('location')">
+            <button class="btn btn-rust btn-sm" onclick="addTodo('location')">追加</button>
+          </div>
+        </div>
+        <div class="clear-row" id="tc-location" style="display:none">
+          <button class="btn btn-ghost btn-sm" onclick="clearDone('location')">完了済みを削除</button>
+        </div>
+        <div id="tl-location"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div>
+
+<script>
+// ═══════════════ STATE ═══════════════
+const S = {
+  books:[], songs:[], places:[], firsts:[],
+  todos:{ shop:[], task:[], location:[] }
+};
+const KEYS = { books:'cl2:books', songs:'cl2:songs', places:'cl2:places', firsts:'cl2:firsts', todos:'cl2:todos' };
+
+let newBStatus='積読', newKStatus='歌いたい', newPCat='カフェ', newPVis=false;
+let bFilter='all', kFilter='all', pFilter='all', pView='list', fTab='done', tTab='shop';
+
+// ═══════════════ STORAGE ═══════════════
+async function load() {
+  for (const [k,sk] of Object.entries(KEYS)) {
+    try { const r=await window.storage.get(sk); if(r) S[k]=JSON.parse(r.value); } catch{}
+  }
+  render();
+}
+async function persist(k) {
+  try { await window.storage.set(KEYS[k], JSON.stringify(S[k])); } catch{}
+}
+
+// ═══════════════ NAV ═══════════════
+function switchTab(t) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>{ b.classList.remove('active'); b.style.borderBottomColor='transparent'; });
+  document.getElementById('section-'+t).classList.add('active');
+  const btn=document.getElementById('tab-'+t);
+  btn.classList.add('active'); btn.style.borderBottomColor='var(--green)';
+}
+function toggleForm(id) {
+  const el=document.getElementById(id);
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+
+// ═══════════════ PILL PICKERS ═══════════════
+function pickStatus(grp, val, btn) {
+  document.querySelectorAll(`#${grp}-status-grp .pill`).forEach(p=>{p.classList.remove('on');});
+  btn.classList.add('on');
+  if(grp==='b') newBStatus=val;
+  if(grp==='k') newKStatus=val;
+}
+function pickCat(val, btn) {
+  document.querySelectorAll('#p-cat-grp .pill').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on'); newPCat=val;
+}
+function pickVis(val, btn) {
+  document.querySelectorAll('#p-vis-grp .pill').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on'); newPVis=val;
+}
+
+// ═══════════════ BOOK ═══════════════
+async function fetchBook() {
+  const url=document.getElementById('b-url').value;
+  if(!url) return;
+  const btn=event.target; btn.textContent='取得中…'; btn.disabled=true;
+  try {
+    const isbn=url.match(/\d{10,13}/)?.[0];
+    if(isbn){
+      const d=await(await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`)).json();
+      if(d.items?.[0]){
+        const i=d.items[0].volumeInfo;
+        document.getElementById('b-title').value=i.title||'';
+        document.getElementById('b-author').value=(i.authors||[]).join(', ');
+      }
+    }
+  } catch{}
+  btn.textContent='🔍 URLから自動入力'; btn.disabled=false;
+}
+function addBook() {
+  const t=document.getElementById('b-title').value.trim(); if(!t)return;
+  S.books.unshift({id:Date.now(),title:t,author:document.getElementById('b-author').value.trim(),
+    url:document.getElementById('b-url').value.trim(),status:newBStatus,quotes:[],
+    addedAt:new Date().toLocaleDateString('ja-JP')});
+  persist('books');
+  ['b-title','b-author','b-url'].forEach(id=>document.getElementById(id).value='');
+  toggleForm('book-form'); renderBooks();
+}
+function setBookStatus(id,s){S.books=S.books.map(b=>b.id===id?{...b,status:s}:b);persist('books');renderBooks();}
+function delBook(id){S.books=S.books.filter(b=>b.id!==id);persist('books');renderBooks();}
+function addQuote(id){
+  const q=document.getElementById('qq-'+id).value.trim(); if(!q)return;
+  const p=document.getElementById('qp-'+id).value.trim();
+  S.books=S.books.map(b=>b.id===id?{...b,quotes:[...(b.quotes||[]),{id:Date.now(),text:q,page:p}]}:b);
+  persist('books');renderBooks();
+}
+function filterB(f,btn){
+  bFilter=f;
+  document.querySelectorAll('#b-filters .ftag').forEach(t=>{t.classList.remove('on');});
+  btn.classList.add('on'); renderBooks();
+}
+const bStagClass={積読:'stag-g',読中:'stag-o',読了:'stag-s'};
+function renderBooks(){
+  const books=bFilter==='all'?S.books:S.books.filter(b=>b.status===bFilter);
+  document.getElementById('book-count').textContent=S.books.length+' 冊';
+  const el=document.getElementById('book-list');
+  if(!books.length){el.innerHTML=empty('本を追加してみよう 📚');return;}
+  el.innerHTML=books.map(b=>`
+    <div class="card">
+      <div class="item-row">
+        <div class="item-body">
+          <div class="item-title">${b.title}</div>
+          ${b.author?`<div class="item-sub">${b.author}</div>`:''}
+          <span class="stag ${bStagClass[b.status]||'stag-g'}">${b.status}</span>
+        </div>
+        <button class="del-btn" onclick="delBook(${b.id})">🗑</button>
+      </div>
+      <div class="pill-group" style="margin-top:10px">
+        <button class="pill pill-g ${b.status==='積読'?'on':''}" onclick="setBookStatus(${b.id},'積読')">📚 積読</button>
+        <button class="pill pill-o ${b.status==='読中'?'on':''}" onclick="setBookStatus(${b.id},'読中')">📖 読中</button>
+        <button class="pill pill-s ${b.status==='読了'?'on':''}" onclick="setBookStatus(${b.id},'読了')">✅ 読了</button>
+      </div>
+      ${(b.quotes||[]).length?`<div style="margin-top:10px">${b.quotes.map(q=>`
+        <div class="quote">「${q.text}」${q.page?`<span class="quote-page">p.${q.page}</span>`:''}</div>
+      `).join('')}</div>`:''}
+      <div style="margin-top:10px">
+        <div style="display:flex;gap:6px;align-items:center">
+          <input id="qq-${b.id}" placeholder="セリフを入力…" style="margin-bottom:0;flex:1;font-size:12px">
+          <input id="qp-${b.id}" placeholder="p." type="number" style="margin-bottom:0;width:54px;font-size:12px">
+          <button class="btn btn-primary btn-sm" onclick="addQuote(${b.id})">追加</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════ KARAOKE ═══════════════
+function addSong(){
+  const t=document.getElementById('k-title').value.trim();if(!t)return;
+  S.songs.unshift({id:Date.now(),title:t,artist:document.getElementById('k-artist').value.trim(),
+    status:newKStatus,stars:0,memo:'',sungDates:[]});
+  persist('songs');
+  ['k-title','k-artist'].forEach(id=>document.getElementById(id).value='');
+  toggleForm('k-form');renderSongs();
+}
+function setSongStatus(id,s){S.songs=S.songs.map(s2=>s2.id===id?{...s2,status:s}:s2);persist('songs');renderSongs();}
+function setSongStars(id,n){S.songs=S.songs.map(s=>s.id===id?{...s,stars:n}:s);persist('songs');renderSongs();}
+function setSongMemo(id,v){S.songs=S.songs.map(s=>s.id===id?{...s,memo:v}:s);persist('songs');}
+function addSungDate(id){
+  const t=new Date().toLocaleDateString('ja-JP');
+  S.songs=S.songs.map(s=>s.id===id?{...s,sungDates:[...(s.sungDates||[]),t]}:s);
+  persist('songs');renderSongs();
+}
+function delSong(id){S.songs=S.songs.filter(s=>s.id!==id);persist('songs');renderSongs();}
+function filterK(f,btn){
+  kFilter=f;
+  document.querySelectorAll('#k-filters .ftag').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');renderSongs();
+}
+const kStagClass={'歌いたい':'stag-g','練習中':'stag-o','得意':'stag-s'};
+function renderSongs(){
+  const songs=kFilter==='all'?S.songs:S.songs.filter(s=>s.status===kFilter);
+  document.getElementById('k-count').textContent=S.songs.length+' 曲';
+  const el=document.getElementById('k-list');
+  if(!songs.length){el.innerHTML=empty('曲を追加してみよう 🎤');return;}
+  el.innerHTML=songs.map(s=>`
+    <div class="card">
+      <div class="item-row">
+        <div class="item-body">
+          <div class="item-title">${s.title}</div>
+          ${s.artist?`<div class="item-sub">${s.artist}</div>`:''}
+          <span class="stag ${kStagClass[s.status]||'stag-g'}">${s.status}</span>
+        </div>
+        <button class="del-btn" onclick="delSong(${s.id})">🗑</button>
+      </div>
+      <div class="pill-group" style="margin-top:10px">
+        <button class="pill pill-g ${s.status==='歌いたい'?'on':''}" onclick="setSongStatus(${s.id},'歌いたい')">💭 歌いたい</button>
+        <button class="pill pill-o ${s.status==='練習中'?'on':''}"  onclick="setSongStatus(${s.id},'練習中')">🎵 練習中</button>
+        <button class="pill pill-s ${s.status==='得意'?'on':''}"    onclick="setSongStatus(${s.id},'得意')">⭐ 得意</button>
+      </div>
+      <div class="stars-row">
+        <span style="font-size:11px;color:var(--ink3)">上達度：</span>
+        ${[1,2,3,4,5].map(n=>`<span class="star ${n<=s.stars?'':'off'}" onclick="setSongStars(${s.id},${n})">⭐</span>`).join('')}
+      </div>
+      <input placeholder="メモ（サビが難しい、など）" value="${s.memo||''}"
+        oninput="setSongMemo(${s.id},this.value)"
+        style="margin-top:9px;margin-bottom:6px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="addSungDate(${s.id})">🎵 今日歌った</button>
+        ${s.sungDates?.length?`<span style="font-size:11px;color:var(--ink3)">最後：${s.sungDates[s.sungDates.length-1]}（計${s.sungDates.length}回）</span>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════ PLACE ═══════════════
+const catColor={'カフェ':'var(--ochre)','グルメ':'var(--rust)','旅行':'var(--green)','ショップ':'var(--sage)','自然':'var(--green2)','その他':'var(--ink2)'};
+function addPlace(){
+  const n=document.getElementById('p-name').value.trim();if(!n)return;
+  S.places.unshift({id:Date.now(),name:n,category:newPCat,visited:newPVis,
+    memo:document.getElementById('p-memo').value.trim(),
+    addedAt:new Date().toLocaleDateString('ja-JP')});
+  persist('places');
+  document.getElementById('p-name').value='';document.getElementById('p-memo').value='';
+  toggleForm('p-form');renderPlaces();
+}
+function toggleVisited(id){S.places=S.places.map(p=>p.id===id?{...p,visited:!p.visited}:p);persist('places');renderPlaces();}
+function delPlace(id){S.places=S.places.filter(p=>p.id!==id);persist('places');renderPlaces();}
+function filterP(f,btn){
+  pFilter=f;
+  document.querySelectorAll('#p-filter-bar .ftag').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');renderPlaces();
+}
+function switchPView(v){
+  pView=v;
+  document.getElementById('vtog-list').className='vtog '+(v==='list'?'on':'off');
+  document.getElementById('vtog-map').className='vtog '+(v==='map'?'on':'off');
+  document.getElementById('p-list').style.display=v==='list'?'block':'none';
+  document.getElementById('p-map').style.display=v==='map'?'block':'none';
+  document.getElementById('p-filter-bar').style.display=v==='list'?'flex':'none';
+  renderPlaces();
+}
+function renderPlaces(){
+  document.getElementById('p-want-n').textContent=S.places.filter(p=>!p.visited).length;
+  document.getElementById('p-done-n').textContent=S.places.filter(p=>p.visited).length;
+  if(pView==='map'){
+    const cats=[...new Set(S.places.map(p=>p.category))];
+    const el=document.getElementById('p-map');
+    if(!cats.length){el.innerHTML=empty('場所を追加してみよう 📍');return;}
+    el.innerHTML=cats.map(cat=>`
+      <div class="map-sec">
+        <div class="map-sec-title">${cat}</div>
+        <div class="map-chips">
+          ${S.places.filter(p=>p.category===cat).map(p=>`
+            <button class="map-chip ${p.visited?'visited':''}" onclick="toggleVisited(${p.id})">${p.visited?'✓ ':''}${p.name}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    return;
+  }
+  let ps=S.places;
+  if(pFilter==='want') ps=ps.filter(p=>!p.visited);
+  else if(pFilter==='visited') ps=ps.filter(p=>p.visited);
+  else if(pFilter!=='all') ps=ps.filter(p=>p.category===pFilter);
+  const el=document.getElementById('p-list');
+  if(!ps.length){el.innerHTML=empty('場所を追加してみよう 📍');return;}
+  el.innerHTML=ps.map(p=>`
+    <div class="card ${p.visited?'visited-card ochre':''}">
+      <div class="item-row">
+        <div class="item-body">
+          <div class="item-title">${p.name}</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap">
+            <span style="font-size:11px;font-weight:700;color:${catColor[p.category]||'var(--ink2)'};background:${catColor[p.category]||'var(--ink2)'}18;padding:2px 9px;border-radius:4px">${p.category}</span>
+            ${p.visited?'<span class="done-badge">🎉 行った！</span>':''}
+          </div>
+          ${p.memo?`<div class="item-sub">${p.memo}</div>`:''}
+        </div>
+        <button class="del-btn" onclick="delPlace(${p.id})">🗑</button>
+      </div>
+      <button class="btn btn-sm ${p.visited?'btn-ghost':'btn-primary'}" style="margin-top:10px" onclick="toggleVisited(${p.id})">
+        ${p.visited?'↩ 行きたいに戻す':'🎉 行った！'}
+      </button>
+    </div>
+  `).join('');
+}
+
+// ═══════════════ FIRST ═══════════════
+function switchFTab(t){
+  fTab=t;
+  document.getElementById('f-done-sec').style.display=t==='done'?'block':'none';
+  document.getElementById('f-want-sec').style.display=t==='want'?'block':'none';
+  document.getElementById('ft-done').className='stab '+(t==='done'?'on':'');
+  document.getElementById('ft-want').className='stab '+(t==='want'?'on':'');
+}
+function addFirst(){
+  const t=document.getElementById('f-text').value.trim();if(!t)return;
+  S.firsts.push({id:Date.now(),text:t,date:document.getElementById('f-date').value,
+    memo:document.getElementById('f-memo').value.trim(),isWant:false});
+  persist('firsts');
+  ['f-text','f-memo'].forEach(id=>document.getElementById(id).value='');
+  toggleForm('f-form');renderFirsts();
+}
+function addFirstWant(){
+  const t=document.getElementById('f-want-text').value.trim();if(!t)return;
+  S.firsts.push({id:Date.now(),text:t,isWant:true});
+  persist('firsts');
+  document.getElementById('f-want-text').value='';
+  toggleForm('f-want-form');renderFirsts();
+}
+function markDone(id){
+  S.firsts=S.firsts.map(f=>f.id===id?{...f,isWant:false,date:new Date().toISOString().split('T')[0]}:f);
+  persist('firsts');renderFirsts();
+}
+function delFirst(id){S.firsts=S.firsts.filter(f=>f.id!==id);persist('firsts');renderFirsts();}
+function renderFirsts(){
+  const done=S.firsts.filter(f=>!f.isWant);
+  const want=S.firsts.filter(f=>f.isWant);
+  document.getElementById('f-count-n').textContent='🏅 '+done.length;
+  const dl=document.getElementById('f-done-list');
+  dl.innerHTML=done.length?done.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(f=>`
+    <div class="card ochre">
+      <div class="item-row">
+        <div class="item-body">
+          <div class="item-title">🏅 ${f.text}</div>
+          ${f.date?`<div class="item-sub">${new Date(f.date).toLocaleDateString('ja-JP')}</div>`:''}
+          ${f.memo?`<div class="item-sub" style="color:var(--ink2)">💬 ${f.memo}</div>`:''}
+        </div>
+        <button class="del-btn" onclick="delFirst(${f.id})">🗑</button>
+      </div>
+    </div>
+  `).join(''):empty('初体験を記録しよう 🏅');
+  const wl=document.getElementById('f-want-list');
+  wl.innerHTML=want.length?want.map(f=>`
+    <div class="card rust">
+      <div class="item-row">
+        <div class="item-body"><div class="item-title">💭 ${f.text}</div></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-ochre btn-sm" onclick="markDone(${f.id})">🏅 達成！</button>
+          <button class="del-btn" onclick="delFirst(${f.id})">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join(''):empty('やりたいことを書いておこう 💭');
+}
+
+// ═══════════════ TODO ═══════════════
+const tColors={shop:'var(--green)',task:'var(--green)',location:'var(--green)'};
+function switchTTab(t){
+  tTab=t;
+  ['shop','task','location'].forEach(tt=>{
+    document.getElementById('ts-'+tt).style.display=tt===t?'block':'none';
+    const b=document.getElementById('tt-'+tt);
+    b.className='stab'+(tt===t?' on':'');
+  });
+}
+function addTodo(type){
+  const inId=type==='location'?'t-location-in':`t-${type}-in`;
+  const text=document.getElementById(inId).value.trim();if(!text)return;
+  const item={id:Date.now(),text,done:false};
+  if(type==='location') item.trigger=document.getElementById('t-loc-trig').value.trim();
+  S.todos[type]=[...(S.todos[type]||[]),item];
+  persist('todos');
+  document.getElementById(inId).value='';
+  if(type==='location') document.getElementById('t-loc-trig').value='';
+  renderTodos(type);
+}
+function toggleDone(type,id){
+  S.todos[type]=S.todos[type].map(t=>t.id===id?{...t,done:!t.done}:t);
+  persist('todos');renderTodos(type);
+}
+function delTodo(type,id){
+  S.todos[type]=S.todos[type].filter(t=>t.id!==id);
+  persist('todos');renderTodos(type);
+}
+function clearDone(type){
+  S.todos[type]=S.todos[type].filter(t=>!t.done);
+  persist('todos');renderTodos(type);
+}
+function renderTodos(type){
+  const items=S.todos[type]||[];
+  const doneN=items.filter(t=>t.done).length;
+  document.getElementById('tc-'+type).style.display=doneN>0?'block':'none';
+  const el=document.getElementById('tl-'+type);
+  if(!items.length){el.innerHTML=empty('ついでにやることを追加しよう ✅');return;}
+  el.innerHTML=items.map(item=>`
+    <div class="todo-item ${item.done?'done':''}">
+      <button class="check ${item.done?'on':''}" onclick="toggleDone('${type}',${item.id})">
+        ${item.done?'<span style="color:#FFFDF8;font-size:11px;font-weight:700">✓</span>':''}
+      </button>
+      <div style="flex:1">
+        ${type==='location'&&item.trigger?`<div class="trigger-label">📌 ${item.trigger}に行ったら</div>`:''}
+        <div class="todo-text ${item.done?'done':''}">${item.text}</div>
+      </div>
+      <button class="del-btn" onclick="delTodo('${type}',${item.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+// ═══════════════ UTILS ═══════════════
+function empty(t){return`<div class="empty"><div class="empty-icon">🌿</div><div class="empty-text">${t}</div></div>`;}
+function render(){renderBooks();renderSongs();renderPlaces();renderFirsts();['shop','task','location'].forEach(renderTodos);}
+
+// ═══════════════ PULL TO REFRESH ═══════════════
+(function(){
+  let startY=0, pulling=false, threshold=70;
+  const ind=document.getElementById('ptr-indicator');
+
+  document.addEventListener('touchstart',e=>{
+    if(window.scrollY===0) { startY=e.touches[0].clientY; pulling=true; }
+  },{passive:true});
+
+  document.addEventListener('touchmove',e=>{
+    if(!pulling) return;
+    const dist=e.touches[0].clientY - startY;
+    if(dist>20){
+      ind.style.display='block';
+      ind.textContent = dist>threshold ? '🔄 離して更新' : '↓ 引っ張って更新';
+      ind.style.opacity = Math.min(dist/threshold,1);
+    }
+  },{passive:true});
+
+  document.addEventListener('touchend',e=>{
+    if(!pulling) return;
+    const dist=e.changedTouches[0].clientY - startY;
+    if(dist>threshold){
+      ind.textContent='✓ 更新中…';
+      setTimeout(()=>{ ind.style.display='none'; location.reload(); },400);
+    } else {
+      ind.style.display='none';
+    }
+    pulling=false;
+  },{passive:true});
+})();
+
+// ═══════════════ INIT ═══════════════
+document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+load();
+</script>
+</body>
+</html>
