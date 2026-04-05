@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="choco log">
 <title>choco log</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236B8F7A'/><text y='72' x='50' text-anchor='middle' font-size='60'>🍫</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🍫</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -359,7 +364,7 @@ input[type="date"] { color: var(--ink2); }
       <span style="font-size:20px">🍫</span>
       <div class="logo">choco<span class="logo-dot"> log</span></div>
       <div class="tagline">my little notebook</div>
-      <div style="margin-left:8px; color:rgba(247,242,234,0.45); font-size:9px; letter-spacing:0.5px; align-self:center">v1.0</div>
+      <div style="margin-left:8px; color:rgba(247,242,234,0.45); font-size:9px; letter-spacing:0.5px; align-self:center">v1.1</div>
     </div>
   </div>
 
@@ -429,6 +434,10 @@ input[type="date"] { color: var(--ink2); }
         <div class="form-title" style="color:var(--rust)">🎤 曲を追加</div>
         <input id="k-title" placeholder="曲名 ＊">
         <input id="k-artist" placeholder="アーティスト">
+        <div style="display:flex;gap:8px">
+          <input id="k-machine" placeholder="機種（例：JOYSOUND）" style="margin-bottom:8px">
+          <input id="k-score" placeholder="点数" type="number" min="0" max="100" style="margin-bottom:8px;width:90px">
+        </div>
         <div class="field-label">ステータス</div>
         <div class="pill-group" id="k-status-grp">
           <button class="pill pill-g on" onclick="pickStatus('k','歌いたい',this)">💭 歌いたい</button>
@@ -558,8 +567,9 @@ input[type="date"] { color: var(--ink2); }
     <div class="section" id="section-todo">
       <div class="sub-tabs">
         <button class="stab on" id="tt-shop"     onclick="switchTTab('shop')">🛒 買い物</button>
+        <button class="stab" id="tt-wish"         onclick="switchTTab('wish')">🌟 欲しいもの</button>
         <button class="stab" id="tt-task"         onclick="switchTTab('task')">📋 やること</button>
-        <button class="stab" id="tt-location"     onclick="switchTTab('location')">📌 場所トリガー</button>
+        <button class="stab" id="tt-location"     onclick="switchTTab('location')">📌 場所</button>
       </div>
 
       <!-- SHOP -->
@@ -574,6 +584,20 @@ input[type="date"] { color: var(--ink2); }
           <button class="btn btn-ghost btn-sm" onclick="clearDone('shop')">完了済みを削除</button>
         </div>
         <div id="tl-shop"></div>
+      </div>
+
+      <!-- WISH -->
+      <div id="ts-wish" style="display:none">
+        <div class="inline-add">
+          <div class="inline-row">
+            <input id="t-wish-in" placeholder="例：ワイヤレスイヤホン、あのワンピ…" onkeydown="if(event.key==='Enter')addTodo('wish')">
+            <button class="btn btn-rust btn-sm" onclick="addTodo('wish')">追加</button>
+          </div>
+        </div>
+        <div class="clear-row" id="tc-wish" style="display:none">
+          <button class="btn btn-ghost btn-sm" onclick="clearDone('wish')">ゲット済みを削除</button>
+        </div>
+        <div id="tl-wish"></div>
       </div>
 
       <!-- TASK -->
@@ -613,7 +637,7 @@ input[type="date"] { color: var(--ink2); }
 // ═══════════════ STATE ═══════════════
 const S = {
   books:[], songs:[], places:[], firsts:[],
-  todos:{ shop:[], task:[], location:[] }
+  todos:{ shop:[], wish:[], task:[], location:[] }
 };
 const KEYS = { books:'cl2:books', songs:'cl2:songs', places:'cl2:places', firsts:'cl2:firsts', todos:'cl2:todos' };
 
@@ -738,18 +762,26 @@ function renderBooks(){
 // ═══════════════ KARAOKE ═══════════════
 function addSong(){
   const t=document.getElementById('k-title').value.trim();if(!t)return;
-  S.songs.unshift({id:Date.now(),title:t,artist:document.getElementById('k-artist').value.trim(),
+  S.songs.unshift({id:Date.now(),title:t,
+    artist:document.getElementById('k-artist').value.trim(),
+    machine:document.getElementById('k-machine').value.trim(),
+    score:document.getElementById('k-score').value.trim(),
     status:newKStatus,stars:0,memo:'',sungDates:[]});
   persist('songs');
-  ['k-title','k-artist'].forEach(id=>document.getElementById(id).value='');
+  ['k-title','k-artist','k-machine','k-score'].forEach(id=>document.getElementById(id).value='');
   toggleForm('k-form');renderSongs();
 }
 function setSongStatus(id,s){S.songs=S.songs.map(s2=>s2.id===id?{...s2,status:s}:s2);persist('songs');renderSongs();}
 function setSongStars(id,n){S.songs=S.songs.map(s=>s.id===id?{...s,stars:n}:s);persist('songs');renderSongs();}
 function setSongMemo(id,v){S.songs=S.songs.map(s=>s.id===id?{...s,memo:v}:s);persist('songs');}
+function setSongMachine(id,v){S.songs=S.songs.map(s=>s.id===id?{...s,machine:v}:s);persist('songs');}
+function setSongScore(id,v){S.songs=S.songs.map(s=>s.id===id?{...s,score:v}:s);persist('songs');}
 function addSungDate(id){
   const t=new Date().toLocaleDateString('ja-JP');
-  S.songs=S.songs.map(s=>s.id===id?{...s,sungDates:[...(s.sungDates||[]),t]}:s);
+  const scoreEl=document.getElementById('sung-score-'+id);
+  const score=scoreEl?scoreEl.value.trim():'';
+  const entry=score?`${t}（${score}点）`:t;
+  S.songs=S.songs.map(s=>s.id===id?{...s,sungDates:[...(s.sungDates||[]),entry]}:s);
   persist('songs');renderSongs();
 }
 function delSong(id){S.songs=S.songs.filter(s=>s.id!==id);persist('songs');renderSongs();}
@@ -770,7 +802,11 @@ function renderSongs(){
         <div class="item-body">
           <div class="item-title">${s.title}</div>
           ${s.artist?`<div class="item-sub">${s.artist}</div>`:''}
-          <span class="stag ${kStagClass[s.status]||'stag-g'}">${s.status}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+            ${s.machine?`<span style="font-size:10px;color:var(--ink3);background:var(--paper3);padding:2px 7px;border-radius:4px">🎮 ${s.machine}</span>`:''}
+            ${s.score?`<span style="font-size:10px;color:var(--green);background:var(--green3);padding:2px 7px;border-radius:4px;font-weight:700">🏆 ${s.score}点</span>`:''}
+          </div>
+          <span class="stag ${kStagClass[s.status]||'stag-g'}" style="margin-top:5px">${s.status}</span>
         </div>
         <button class="del-btn" onclick="delSong(${s.id})">🗑</button>
       </div>
@@ -783,13 +819,24 @@ function renderSongs(){
         <span style="font-size:11px;color:var(--ink3)">上達度：</span>
         ${[1,2,3,4,5].map(n=>`<span class="star ${n<=s.stars?'':'off'}" onclick="setSongStars(${s.id},${n})">⭐</span>`).join('')}
       </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input placeholder="機種" value="${s.machine||''}" oninput="setSongMachine(${s.id},this.value)"
+          style="margin-bottom:0;font-size:12px;flex:1">
+        <input placeholder="ベスト点数" type="number" value="${s.score||''}" oninput="setSongScore(${s.id},this.value)"
+          style="margin-bottom:0;font-size:12px;width:90px">
+      </div>
       <input placeholder="メモ（サビが難しい、など）" value="${s.memo||''}"
         oninput="setSongMemo(${s.id},this.value)"
-        style="margin-top:9px;margin-bottom:6px;font-size:12px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        style="margin-top:6px;margin-bottom:6px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input id="sung-score-${s.id}" placeholder="今日の点数（任意）" type="number"
+          style="margin-bottom:0;font-size:12px;width:120px">
         <button class="btn btn-primary btn-sm" onclick="addSungDate(${s.id})">🎵 今日歌った</button>
-        ${s.sungDates?.length?`<span style="font-size:11px;color:var(--ink3)">最後：${s.sungDates[s.sungDates.length-1]}（計${s.sungDates.length}回）</span>`:''}
       </div>
+      ${s.sungDates?.length?`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">
+        ${s.sungDates.slice(-3).map(d=>`<span style="font-size:10px;background:var(--paper3);border-radius:4px;padding:2px 7px;color:var(--ink3)">${d}</span>`).join('')}
+        ${s.sungDates.length>3?`<span style="font-size:10px;color:var(--ink3)">…計${s.sungDates.length}回</span>`:''}
+      </div>`:''}
     </div>
   `).join('');
 }
@@ -929,7 +976,7 @@ function renderFirsts(){
 const tColors={shop:'var(--green)',task:'var(--green)',location:'var(--green)'};
 function switchTTab(t){
   tTab=t;
-  ['shop','task','location'].forEach(tt=>{
+  ['shop','wish','task','location'].forEach(tt=>{
     document.getElementById('ts-'+tt).style.display=tt===t?'block':'none';
     const b=document.getElementById('tt-'+tt);
     b.className='stab'+(tt===t?' on':'');
@@ -963,7 +1010,8 @@ function renderTodos(type){
   const doneN=items.filter(t=>t.done).length;
   document.getElementById('tc-'+type).style.display=doneN>0?'block':'none';
   const el=document.getElementById('tl-'+type);
-  if(!items.length){el.innerHTML=empty('ついでにやることを追加しよう ✅');return;}
+  const doneLabel=type==='wish'?'🎉 ゲット！':'✓';
+  if(!items.length){el.innerHTML=empty(type==='wish'?'欲しいものを追加しよう 🌟':'ついでにやることを追加しよう ✅');return;}
   el.innerHTML=items.map(item=>`
     <div class="todo-item ${item.done?'done':''}">
       <button class="check ${item.done?'on':''}" onclick="toggleDone('${type}',${item.id})">
@@ -980,7 +1028,7 @@ function renderTodos(type){
 
 // ═══════════════ UTILS ═══════════════
 function empty(t){return`<div class="empty"><div class="empty-icon">🌿</div><div class="empty-text">${t}</div></div>`;}
-function render(){renderBooks();renderSongs();renderPlaces();renderFirsts();['shop','task','location'].forEach(renderTodos);}
+function render(){renderBooks();renderSongs();renderPlaces();renderFirsts();['shop','wish','task','location'].forEach(renderTodos);}
 
 // ═══════════════ PULL TO REFRESH ═══════════════
 (function(){
